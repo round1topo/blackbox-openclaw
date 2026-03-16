@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.db
+blackbox-ui/node_modules/
+blackbox-ui/dist/
+blackbox-ui/playwright-report/
+blackbox-ui/test-results/

@@ -1,0 +1,22 @@
+export type NormalizedEvent = {
+  event_id: string;
+  trace_id: string;
+  span_id: string;
+  parent_span_id?: string;
+  session_id: string;
+  event_type: string;
+  tool_name?: string;
+  tool_kind?: string;
+  started_at: number;
+  ended_at?: number;
+  latency_ms?: number;
+  status?: string;
+  error_type?: string;
+  error_message?: string;
+  args_summary?: string;
+  result_summary?: string;
+  retry_count?: number;
+  side_effect?: boolean;
+  requires_confirmation?: boolean;
+  target_system?: string;
+};

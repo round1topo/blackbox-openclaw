@@ -1,0 +1,17 @@
+{
+  "id": "blackbox",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "dbPath": {
+        "type": "string",
+        "description": "Absolute path to the SQLite database file (default: ~/.openclaw/blackbox.db)"
+      },
+      "apiPort": {
+        "type": "number",
+        "description": "Port for the local REST API server (default: 4321)"
+      }
+    }
+  }
+}
