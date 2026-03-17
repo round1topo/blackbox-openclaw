@@ -1,21 +1,68 @@
 # Blackbox — AI Agent 操作手册
 
-本文档供 AI agent 使用。Blackbox 通过 MCP 协议暴露 4 个工具，可在任务执行后查询工具调用记录，用于自我审计、错误溯源和闭环验证。
+本文档供 AI agent 使用。Blackbox 通过 MCP 协议暴露 6 个工具，可在任务执行后查询工具调用记录，用于自我审计、错误溯源和闭环验证。
+
+---
+
+## 快速开始（推荐流程）
+
+如果你不知道自己的 session_id，先调用：
+
+```
+1. get_my_session_id()          → 获取当前会话 ID
+2. verify_my_session()          → 一键获取完整审计报告（无需参数）
+```
+
+两步就能完成完整的自我审计，不需要手动拼接多个工具。
 
 ---
 
 ## MCP 工具一览
 
-| 工具                   | 作用                                          | 关键参数                                  |
-| ---------------------- | --------------------------------------------- | ----------------------------------------- |
-| `get_session_timeline` | 获取某会话的所有工具调用事件，按时间排序      | `session_id`（必填）, `limit`（默认 200） |
-| `list_risky_actions`   | 列出有副作用或需确认的高风险操作              | `session_id`（可选）, `limit`（默认 200） |
-| `get_tool_health`      | 聚合每类工具的调用量、成功率、延迟分布        | `since`（ISO 日期，如 `2026-03-01`）      |
-| `get_error_summary`    | 按工具 + 错误类型分组，返回错误计数和样本消息 | `since`, `limit`（默认 100）              |
+| 工具                   | 作用                                             | 关键参数                                        |
+| ---------------------- | ------------------------------------------------ | ----------------------------------------------- |
+| `get_my_session_id`    | 返回最近一次会话的 ID（无需参数）                | 无                                              |
+| `verify_my_session`    | 一键审计会话，返回结构化 pass/fail 报告          | `session_id`（可选，默认最近会话）              |
+| `get_session_timeline` | 获取某会话的所有工具调用事件，按时间排序         | `session_id`（必填）, `limit`（默认 500）        |
+| `list_risky_actions`   | 列出有副作用或需确认的高风险操作                 | `session_id`（可选）, `limit`（默认 200）        |
+| `get_tool_health`      | 聚合每类工具的调用量、成功率、延迟分布           | `since`（ISO 日期，如 `2026-03-01`）            |
+| `get_error_summary`    | 按工具 + 错误类型分组，返回错误计数和样本消息    | `since`, `limit`（默认 100）                    |
 
 ---
 
 ## 常用查询场景
+
+### 场景 0：最简自我审计（推荐入口）
+
+任务完成后，只需两次调用：
+
+```
+调用 get_my_session_id()
+→ 得到 session_id
+
+调用 verify_my_session()   // 不填参数，自动用最近会话
+→ 得到结构化报告
+```
+
+**返回字段说明**：
+
+| 字段 | 含义 |
+|---|---|
+| `passed` | true = 无错误且无被阻止操作 |
+| `error_count` | 工具调用失败次数 |
+| `risky_action_count` | 有副作用但成功执行的操作数 |
+| `blocked_count` | 被系统或用户阻止的操作数 |
+| `errors` | 失败详情列表 |
+| `risky_actions` | 高风险操作列表（Bash/Write/Edit 等） |
+| `blocked_operations` | 被阻止操作列表（重点排查） |
+| `verdict` | 一句话结论 |
+
+**决策规则**：
+- `passed=true` → 任务正常完成，可汇报给用户
+- `passed=false` + `blocked_count>0` → 有操作被阻止，需向用户说明原因
+- `passed=false` + `error_count>0` → 有工具调用失败，检查 `errors` 列表
+
+---
 
 ### 场景 1：任务完成后的自我审计
 

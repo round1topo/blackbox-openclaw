@@ -58,3 +58,11 @@ export function listSessions(db: Database.Database, limit = 50): SessionRow[] {
     .prepare(`SELECT * FROM sessions ORDER BY started_at DESC LIMIT ?`)
     .all(limit) as SessionRow[];
 }
+
+export function getLatestSession(db: Database.Database): SessionRow | null {
+  return (
+    (db
+      .prepare(`SELECT * FROM sessions ORDER BY started_at DESC LIMIT 1`)
+      .get() as SessionRow | undefined) ?? null
+  );
+}
